@@ -194,6 +194,13 @@ proxyHeaders: ""
 ## If enabled, the ingress.hostname option needs to be specified.
 ##
 hostnameStrict: false
+## @param hostnameAdmin Hostname (full URL) for accessing the Keycloak administration console (sets KC_HOSTNAME_ADMIN)
+## Useful to expose the admin console on a different (e.g. internal) hostname than the frontend URL.
+## ref: https://www.keycloak.org/server/hostname
+## e.g:
+## hostnameAdmin: https://keycloak-admin.example.com
+##
+hostnameAdmin: ""
 ## @param httpEnabled Force enabling HTTP endpoint (by default is only enabled if TLS is disabled)
 ##
 httpEnabled: false
@@ -240,6 +247,13 @@ existingConfigmap: ""
 ## @param extraStartupArgs Extra default startup args
 ##
 extraStartupArgs: ""
+## @param extraStartupArgsPrepended Extra startup args placed before the start/start-dev command (e.g. "--verbose" or "--profile=dev")
+## ref: https://github.com/bitnami/containers/tree/main/bitnami/keycloak#environment-variables
+##
+extraStartupArgsPrepended: ""
+## @param initMaxRetries Maximum number of retries when waiting for the database to become available on startup
+##
+initMaxRetries: 10
 ## @param initdbScripts Dictionary of initdb scripts
 ## Specify dictionary of scripts to be run at first boot
 ## ref: https://github.com/bitnami/containers/tree/main/bitnami/keycloak#initializing-a-new-instance
