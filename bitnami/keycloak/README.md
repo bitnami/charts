@@ -412,6 +412,7 @@ There are cases where you may want to deploy extra objects, such a ConfigMap con
 | `adminRealm`                                        | Name of the admin realm                                                                                                                                                                                           | `master`                   |
 | `proxyHeaders`                                      | Set Keycloak proxy headers                                                                                                                                                                                        | `""`                       |
 | `hostnameStrict`                                    | Disables dynamically resolving the hostname from request headers (ignored if ingress.enabled is false).                                                                                                           | `false`                    |
+| `hostnameAdmin`                                     | Hostname (full URL) for accessing the Keycloak administration console (sets KC_HOSTNAME_ADMIN)                                                                                                                    | `""`                       |
 | `httpEnabled`                                       | Force enabling HTTP endpoint (by default is only enabled if TLS is disabled)                                                                                                                                      | `false`                    |
 | `httpRelativePath`                                  | Set the path relative to '/' for serving resources                                                                                                                                                                | `/`                        |
 | `cache.enabled`                                     | Switch to enable or disable the Keycloak distributed cache for kubernetes.                                                                                                                                        | `true`                     |
@@ -424,6 +425,8 @@ There are cases where you may want to deploy extra objects, such a ConfigMap con
 | `configuration`                                     | Keycloak Configuration. Auto-generated based on other parameters when not specified                                                                                                                               | `""`                       |
 | `existingConfigmap`                                 | Name of existing ConfigMap with Keycloak configuration                                                                                                                                                            | `""`                       |
 | `extraStartupArgs`                                  | Extra default startup args                                                                                                                                                                                        | `""`                       |
+| `extraStartupArgsPrepended`                         | Extra startup args placed before the start/start-dev command (e.g. "--verbose" or "--profile=dev")                                                                                                                | `""`                       |
+| `initMaxRetries`                                    | Maximum number of retries when waiting for the database to become available on startup                                                                                                                            | `10`                       |
 | `initdbScripts`                                     | Dictionary of initdb scripts                                                                                                                                                                                      | `{}`                       |
 | `initdbScriptsConfigMap`                            | ConfigMap with the initdb scripts (Note: Overrides `initdbScripts`)                                                                                                                                               | `""`                       |
 | `command`                                           | Override default container command (useful when using custom images)                                                                                                                                              | `[]`                       |
@@ -614,27 +617,27 @@ There are cases where you may want to deploy extra objects, such a ConfigMap con
 
 ### Telemetry parameters
 
-| Name                                     | Description                                                                                                   | Value                     |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `telemetry.enabled`                      | Enables OpenTelemetry integration                                                                             | `false`                    |
-| `telemetry.endpoint`                     | The global OTel collector endpoint                                                                            | `http://localhost:4317`   |
-| `telemetry.protocol`                     | The transport protocol for communication. Options: grpc, http/protobuf                                        | `grpc`                    |
-| `telemetry.serviceName`                  | The service name used to identify the data source                                                             | `keycloak`                |
-| `telemetry.resourceAttributes`           | Key-value pairs characterizing the telemetry producer                                                         | `""`                      |
-| `telemetry.headers`                      | Custom request headers for authentication or metadata                                                         | `{}`                      |
-| `telemetry.tracing.enabled`              | Enables OTel tracing                                                                                          | `false`                   |
-| `telemetry.tracing.endpoint`             | Overrides the global endpoint for traces                                                                      | `""`                      |
-| `telemetry.tracing.protocol`             | Overrides the global protocol for traces                                                                      | `""`                      |
-| `telemetry.metrics.enabled`              | Enables exporting metrics to an OTel collector                                                                | `false`                   |
-| `telemetry.metrics.interval`             | The interval between metric export attempts                                                                   | `60s`                     |
-| `telemetry.metrics.endpoint`             | Overrides the global endpoint for metrics                                                                     | `""`                      |
-| `telemetry.metrics.protocol`             | Overrides the global protocol for metrics                                                                     | `""`                      |
-| `telemetry.metrics.headers`              | Specific headers for metrics export                                                                           | `{}`                      |
-| `telemetry.logs.enabled`                 | Enables exporting logs via OTel                                                                               | `false`                   |
-| `telemetry.logs.level`                   | Filters the most verbose log level exported. Options: off, fatal, error, warn, info, debug, trace, all        | `all`                     |
-| `telemetry.logs.endpoint`                | Overrides the global endpoint for logs                                                                        | `""`                      |
-| `telemetry.logs.protocol`                | Overrides the global protocol for logs                                                                        | `""`                      |
-| `telemetry.logs.headers`                 | Specific headers for logs export                                                                              | `{}`                      |
+| Name                           | Description                                                                                            | Value                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `telemetry.enabled`            | Enables OpenTelemetry integration                                                                      | `false`                 |
+| `telemetry.endpoint`           | The global OTel collector endpoint                                                                     | `http://localhost:4317` |
+| `telemetry.protocol`           | The transport protocol for communication. Options: grpc, http/protobuf                                 | `grpc`                  |
+| `telemetry.serviceName`        | The service name used to identify the data source                                                      | `keycloak`              |
+| `telemetry.resourceAttributes` | Key-value pairs characterizing the telemetry producer                                                  | `""`                    |
+| `telemetry.headers`            | Custom request headers for authentication or metadata                                                  | `{}`                    |
+| `telemetry.tracing.enabled`    | Enables OTel tracing                                                                                   | `false`                 |
+| `telemetry.tracing.endpoint`   | Overrides the global endpoint for traces                                                               | `""`                    |
+| `telemetry.tracing.protocol`   | Overrides the global protocol for traces                                                               | `""`                    |
+| `telemetry.metrics.enabled`    | Enables exporting metrics to an OTel collector                                                         | `false`                 |
+| `telemetry.metrics.interval`   | The interval between metric export attempts                                                            | `60s`                   |
+| `telemetry.metrics.endpoint`   | Overrides the global endpoint for metrics                                                              | `""`                    |
+| `telemetry.metrics.protocol`   | Overrides the global protocol for metrics                                                              | `""`                    |
+| `telemetry.metrics.headers`    | Specific headers for metrics export                                                                    | `{}`                    |
+| `telemetry.logs.enabled`       | Enables exporting logs via OTel                                                                        | `false`                 |
+| `telemetry.logs.level`         | Filters the most verbose log level exported. Options: off, fatal, error, warn, info, debug, trace, all | `all`                   |
+| `telemetry.logs.endpoint`      | Overrides the global endpoint for logs                                                                 | `""`                    |
+| `telemetry.logs.protocol`      | Overrides the global protocol for logs                                                                 | `""`                    |
+| `telemetry.logs.headers`       | Specific headers for logs export                                                                       | `{}`                    |
 
 ### keycloak-config-cli parameters
 

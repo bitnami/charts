@@ -39,6 +39,9 @@ data:
   KC_HOSTNAME: {{ printf "%s://%s%s" (ternary "https" "http" (or .Values.ingress.tls (not (empty .Values.proxyHeaders)))) (tpl .Values.ingress.hostname .) $path | quote }}
   {{- end }}
 {{- end }}
+  {{- if .Values.hostnameAdmin }}
+  KC_HOSTNAME_ADMIN: {{ tpl .Values.hostnameAdmin . | quote }}
+  {{- end }}
   KC_HEALTH_ENABLED: "true"
   KC_METRICS_ENABLED: {{ ternary "true" "false" .Values.metrics.enabled | quote }}
   KC_DB_URL: {{ printf "jdbc:postgresql://%s:%d/%s?currentSchema=%s%s" (include "keycloak.database.host" .) (include "keycloak.database.port" . | int) (include "keycloak.database.name" .) (include "keycloak.database.schema" .) (include "keycloak.database.extraParams" .) | quote }}
@@ -88,6 +91,10 @@ data:
   {{- if .Values.extraStartupArgs }}
   KEYCLOAK_EXTRA_ARGS: {{ .Values.extraStartupArgs | quote }}
   {{- end }}
+  {{- if .Values.extraStartupArgsPrepended }}
+  KEYCLOAK_EXTRA_ARGS_PREPENDED: {{ .Values.extraStartupArgsPrepended | quote }}
+  {{- end }}
+  KEYCLOAK_INIT_MAX_RETRIES: {{ .Values.initMaxRetries | quote }}
 {{- if .Values.telemetry.enabled }}
   KC_TELEMETRY_ENDPOINT: {{ .Values.telemetry.endpoint | quote }}
   KC_TELEMETRY_PROTOCOL: {{ .Values.telemetry.protocol | quote }}
