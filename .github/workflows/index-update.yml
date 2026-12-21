@@ -25,7 +25,7 @@ jobs:
         with:
           ref: index
           path: index
-      - uses: oras-project/setup-oras@1d808f7d7f6995cc68b7bf507bfe5c5446e1dc9d
+      - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965
       - id: get-oci-index
         name: Get OCI index
         run: |
